@@ -17,7 +17,7 @@
   /* Contributor landing page (Google Ad Grants). Uses the shared styles.css. */
   .flowbox { min-height: calc(100vh - 69px); display: flex; align-items: center; justify-content: center;
     background: linear-gradient(180deg, #0f2d33 0%, #17555d 50%, #2f7e7e 78%, #e7b877 100%); padding: 3rem 0; }
-  .qcard { width: 100%; max-width: 640px; margin: 0 auto; background: var(--white); border-radius: 22px;
+  .qcard { position: relative; width: 100%; max-width: 640px; margin: 0 auto; background: var(--white); border-radius: 22px;
     padding: clamp(2rem, 5vw, 3rem) clamp(1.4rem, 4vw, 2.6rem); text-align: center;
     box-shadow: 0 24px 60px -28px rgba(0,0,0,.45); }
   .progress { display: flex; justify-content: center; gap: 8px; margin-bottom: 1.6rem; }
@@ -29,6 +29,10 @@
   .statement.fade { opacity: 0; transform: translateY(10px); }
   .qcard .btn { font-size: 1.05rem; padding: .9rem 2.4rem; }
   .skip { display: block; margin-top: 1.2rem; font-size: .95rem; color: var(--ink-soft); }
+  .close-x { position: absolute; top: 14px; right: 16px; width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink-soft); font-size: 1.9rem; line-height: 1; cursor: pointer; }
+  .close-x:hover { background: var(--paper-2); color: var(--ink); }
+  .close-x:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   .hidden { display: none; }
   .community { display: flex; flex-direction: column; }
   .community .country { color: var(--teal); font-weight: 600; font-size: .9rem; margin: 0 0 .4rem; }
@@ -76,6 +80,7 @@
   <section class="flowbox" aria-live="polite">
     <div class="wrap">
       <div class="qcard">
+        <button class="close-x" id="closeBtn" type="button" aria-label="Close">&times;</button>
         <div class="progress" id="progress"></div>
         <p class="step-no" id="stepLabel"></p>
         <h1 class="statement" id="statement"></h1>
@@ -173,9 +178,9 @@
     "Do you believe a child's future shouldn't depend on where they were born?",
     "Would you want to see exactly where your support goes?",
     "Would it mean something to you to get to know the people leading change in their own communities?",
-    "Do you want to make a difference? Become a monthly contributor to Elysium Earth Global."
+    "Do you want to make a difference? Sign up to become a sponsor of one of our programs."
   ];
-  const FINAL_BUTTON_TEXT = "Yes, I want to take part";
+  const FINAL_BUTTON_TEXT = "Yes, show me the programs";
   const AMOUNT_LABEL = "€19";
   const DONATION_LINK = "https://buy.stripe.com/cNi14melU9wS0fEaWggUM02";
   const PAGE_VARIANT = "contribute-v1";
@@ -229,6 +234,12 @@
   $("yesBtn").addEventListener("click", () => {
     if (step < STATEMENTS.length - 1) { step++; renderStep(); }
     else showDonate();
+  });
+  // Close (X): leaves the questions and goes straight to the sign-up form
+  $("closeBtn").addEventListener("click", () => {
+    document.querySelector(".flowbox").classList.add("hidden");
+    ["communities", "divider", "donate"].forEach(id => $(id).classList.remove("hidden"));
+    $("donate").scrollIntoView();
   });
   $("skipLink").addEventListener("click", e => {
     e.preventDefault(); showDonate(); $("donate").scrollIntoView();
